@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Oylik hisobot{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Hisobot — {{ month_name }} {{ y }}</h1>
+  <form method="get" class="inline-form">
+    <input type="month" name="month" value="{{ ym }}" onchange="this.form.submit()">
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <a class="btn" href="{{ url_for('report_export', month=ym) }}">Excel'ga yuklash</a>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="label">Oylik savdo</div><div class="value">{{ rep.revenue|num(0) }}</div><div class="sub">so'm</div></div>
+  <div class="stat"><div class="label">Foyda</div><div class="value">{{ rep.profit|num(0) }}</div><div class="sub">so'm (sotish − kirim narxi)</div></div>
+  <div class="stat"><div class="label">Sotuvlar soni</div><div class="value">{{ rep.lines|num(0) }}</div><div class="sub">{{ rep.top|length }} xil mahsulot</div></div>
+  <div class="stat"><div class="label">Eng ko'p sotilgan</div>
+    <div class="value" style="font-size:1.1rem">{{ rep.top[0]['name'] if rep.top else '—' }}</div>
+    <div class="sub">{% if rep.top %}{{ rep.top[0]['qty']|num }} {{ rep.top[0]['unit'] }}{% endif %}</div></div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Eng ko'p sotilgan mahsulotlar</h2>
+    <div class="tabs">
+      <a class="{{ 'on' if sort == 'qty' }}" href="{{ url_for('report', month=ym, sort='qty') }}">Miqdor bo'yicha</a>
+      <a class="{{ 'on' if sort == 'revenue' }}" href="{{ url_for('report', month=ym, sort='revenue') }}">Summa bo'yicha</a>
+    </div>
+  </div>
+  {% if rep.top %}
+  {% set maxv = (rep.top[0]['revenue'] if sort == 'revenue' else rep.top[0]['qty']) or 1 %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Mahsulot</th><th class="r">Sotilgan miqdor</th><th class="r">Sotuv summasi</th><th class="r">Foyda</th><th class="r">Sotuvlar</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rep.top %}
+      {% set v = r['revenue'] if sort == 'revenue' else r['qty'] %}
+      <tr class="{{ 'best' if loop.first }}">
+        <td>{{ loop.index }}</td>
+        <td>{{ r['name'] }}{% if r['code'] %} <small class="muted">{{ r['code'] }}</small>{% endif %}</td>
+        <td class="r">{{ r['qty']|num }} {{ r['unit'] }}</td>
+        <td class="r">{{ r['revenue']|num(0) }}</td>
+        <td class="r">{{ r['profit']|num(0) }}</td>
+        <td class="r">{{ r['n'] }}</td>
+        <td style="width:140px"><span class="bar"><i style="width: {{ (v / maxv * 100)|round(1) }}%"></i></span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Bu oyda sotuv yozilmagan.</p>{% endif %}
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-head"><h2>{{ y }} yil: har oyning eng ko'p sotilgani</h2></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Oy</th><th>Mahsulot</th><th class="r">Miqdor</th><th class="r">Oy savdosi</th></tr></thead>
+      <tbody>
+      {% for r in year_rows %}
+        <tr class="{{ 'best' if r.month == m }}">
+          <td><a href="{{ url_for('report', month='%d-%02d' % (y, r.month)) }}">{{ r.name }}</a></td>
+          <td>{{ r.top['name'] if r.top else '—' }}</td>
+          <td class="r">{% if r.top %}{{ r.top['qty']|num }} {{ r.top['unit'] }}{% endif %}</td>
+          <td class="r">{{ r.total|num(0) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>{{ month_name }}: kunlik savdo</h2></div>
+    {% if rep.daily %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sana</th><th class="r">Sotuvlar</th><th class="r">Summa</th></tr></thead>
+      <tbody>
+      {% for r in rep.daily %}
+        <tr><td><a href="{{ url_for('sales', date=r['sale_date']) }}">{{ r['sale_date']|dmy }}</a></td>
+          <td class="r">{{ r['n'] }}</td><td class="r">{{ r['revenue']|num(0) }}</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td>Jami</td><td class="r">{{ rep.lines }}</td><td class="r">{{ rep.revenue|num(0) }}</td></tr></tfoot>
+    </table></div>
+    {% else %}<p class="empty">Ma'lumot yo'q.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% macro badge(status) -%}
+{%- if status == 'out' %}<span class="badge red">Tugagan</span>
+{%- elif status == 'low' %}<span class="badge amber">Kam qolgan</span>
+{%- else %}<span class="badge green">Yetarli</span>{% endif -%}
+{%- endmacro %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Foydalanuvchilar{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Foydalanuvchilar</h1></div>
+
+<form method="post" action="{{ url_for('user_add') }}" class="card form-grid" autocomplete="off">
+  {{ csrf_input() }}
+  <label>Login <input name="username" required pattern="[A-Za-z0-9_.\-]{3,32}" title="3–32 belgi: lotin harflari, raqam, . _ -"></label>
+  <label>Boshlang'ich parol <input type="text" name="password" required minlength="6"></label>
+  <label class="check"><input type="checkbox" name="is_admin" value="1"><span>Administrator</span></label>
+  <div><button class="btn primary">+ Qo'shish</button></div>
+</form>
+
+<div class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Login</th><th>Rol</th><th>Yaratilgan</th><th>Parolni tiklash</th><th></th></tr></thead>
+    <tbody>
+    {% for u in rows %}
+      <tr>
+        <td><strong>{{ u['username'] }}</strong>{% if u['id'] == g.user['id'] %} <span class="badge green">siz</span>{% endif %}</td>
+        <td>{{ 'Administrator' if u['is_admin'] else 'Xodim' }}</td>
+        <td>{{ u['created_at'][:10]|dmy }}</td>
+        <td>
+          <form method="post" action="{{ url_for('user_reset', uid=u['id']) }}" class="inline-form">
+            {{ csrf_input() }}
+            <input name="password" placeholder="Yangi parol" minlength="6" required>
+            <button class="btn sm">Almashtirish</button>
+          </form>
+        </td>
+        <td class="actions">
+          {% if u['id'] != g.user['id'] %}
+          <form method="post" action="{{ url_for('user_delete', uid=u['id']) }}"
+                onsubmit="return confirm('Foydalanuvchi o\'chirilsinmi?')">
+            {{ csrf_input() }}<button class="btn sm danger">O'chirish</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted">Administrator foydalanuvchilarni boshqaradi. Xodimlar mahsulot, sotuv, kirim va hisobotlar bilan ishlaydi.</p>
+</div>
+{% endblock %}

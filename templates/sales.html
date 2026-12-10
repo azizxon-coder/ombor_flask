@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Kunlik sotuv{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Kunlik sotuv — {{ day|dmy }}</h1>
+  <form method="get" class="inline-form">
+    <a class="btn" href="{{ url_for('sales', date=prev_day) }}" title="Oldingi kun">←</a>
+    <input type="date" name="date" value="{{ day }}" max="{{ today }}" onchange="this.form.submit()">
+    {% if next_day %}<a class="btn" href="{{ url_for('sales', date=next_day) }}" title="Keyingi kun">→</a>{% endif %}
+    {% if day != today %}<a class="btn" href="{{ url_for('sales') }}">Bugun</a>{% endif %}
+  </form>
+</div>
+
+<form method="post" action="{{ url_for('sale_add') }}" class="card form-grid" autocomplete="off">
+  {{ csrf_input() }}
+  <label class="span2">Mahsulot <small class="muted">(nomini yozing yoki kodni skaner qiling)</small>
+    <input id="product_label" list="plist" placeholder="Mahsulotni qidiring…" required autofocus>
+    <datalist id="plist">{% for p in picker %}<option value="{{ p.label }}">{% endfor %}</datalist>
+    <input type="hidden" name="product_id" id="product_id">
+    <small id="stock_info" class="muted"></small>
+  </label>
+  <label>Miqdor <input id="qty" name="qty" type="number" step="any" min="0.001" required></label>
+  <label>Narxi (so'm) <input id="price" name="price" data-field="sell" type="number" step="any" min="0" required></label>
+  <label>Sana <input type="date" name="sale_date" value="{{ day }}" max="{{ today }}" required></label>
+  <label class="span2">Izoh <small class="muted">(ixtiyoriy)</small> <input name="note" maxlength="200"></label>
+  <div class="span-all">
+    <label class="check"><input type="checkbox" name="deduct" value="1" checked>
+      <span>Ombor qoldig'idan ayirish <small class="muted">— eski sotuvni faqat hisobot uchun kiritayotgan bo'lsangiz, belgini olib tashlang</small></span></label>
+  </div>
+  <div class="span-all"><button class="btn primary">Sotuvni saqlash</button></div>
+</form>
+
+<div class="card">
+  <div class="card-head"><h2>{{ day|dmy }} kungi sotuvlar</h2>
+    <strong>Jami: {{ total|num(0) }} so'm</strong></div>
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Mahsulot</th><th class="r">Miqdor</th><th class="r">Narxi</th><th class="r">Summa</th><th>Izoh</th><th>Kim kiritdi</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ loop.revindex }}</td>
+        <td>{{ r['name'] }}{% if not r['deducted'] %} <span class="badge amber" title="Ombor qoldig'idan ayirilmagan">eski</span>{% endif %}</td>
+        <td class="r">{{ r['qty']|num }} {{ r['unit'] }}</td>
+        <td class="r">{{ r['price']|num(2) }}</td>
+        <td class="r"><strong>{{ (r['qty'] * r['price'])|num(0) }}</strong></td>
+        <td>{{ r['note'] or '' }}</td>
+        <td>{{ r['username'] or '—' }}</td>
+        <td class="actions">
+          <form method="post" action="{{ url_for('sale_delete', sid=r['id']) }}"
+                onsubmit="return confirm('Sotuv o\'chirilsinmi?')">
+            {{ csrf_input() }}<button class="btn sm danger">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="4">Jami ({{ rows|length }} ta sotuv)</td><td class="r">{{ total|num(0) }}</td><td colspan="3"></td></tr></tfoot>
+  </table></div>
+  {% else %}<p class="empty">Bu kunga sotuv yozilmagan.</p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="products-data" type="application/json">{{ picker|tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

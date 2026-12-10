@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Ombor hisobi</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+{% if g.user %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="logo"></span>Ombor hisobi</a>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep == 'dashboard' }}">Bosh sahifa</a>
+    <a href="{{ url_for('products') }}" class="{{ 'on' if ep.startswith('product') }}">Ombor</a>
+    <a href="{{ url_for('sales') }}" class="{{ 'on' if ep.startswith('sale') }}">Sotuv</a>
+    <a href="{{ url_for('stock_in') }}" class="{{ 'on' if ep.startswith('stock_in') }}">Kirim</a>
+    <a href="{{ url_for('report') }}" class="{{ 'on' if ep.startswith('report') }}">Hisobot</a>
+    {% if g.user['is_admin'] %}
+    <a href="{{ url_for('users') }}" class="{{ 'on' if ep.startswith('user') }}">Foydalanuvchilar</a>
+    {% endif %}
+  </nav>
+  <div class="who">
+    <a href="{{ url_for('password') }}" title="Parolni almashtirish">{{ g.user['username'] }}</a>
+    <form method="post" action="{{ url_for('logout') }}">{{ csrf_input() }}<button class="linkbtn">Chiqish</button></form>
+  </div>
+</header>
+{% endif %}
+<main class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

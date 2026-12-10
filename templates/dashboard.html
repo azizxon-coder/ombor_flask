@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Bosh sahifa</h1>
+  <div class="inline-form">
+    <a class="btn primary" href="{{ url_for('sales') }}">+ Bugungi sotuv</a>
+    <a class="btn" href="{{ url_for('stock_in') }}">+ Kirim</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="label">Mahsulot turlari</div><div class="value">{{ st['n']|num(0) }}</div>
+    <div class="sub">omborda ro'yxatda</div></div>
+  <div class="stat"><div class="label">Ombor qiymati</div><div class="value">{{ st['value']|num(0) }}</div>
+    <div class="sub">so'm (kirim narxida)</div></div>
+  <div class="stat"><div class="label">Bugungi savdo</div><div class="value">{{ today_sales['total']|num(0) }}</div>
+    <div class="sub">so'm · {{ today_sales['n'] }} ta sotuv</div></div>
+  <div class="stat"><div class="label">{{ month_name }} savdosi</div><div class="value">{{ rep.revenue|num(0) }}</div>
+    <div class="sub">so'm · foyda {{ rep.profit|num(0) }}</div></div>
+  <div class="stat {{ 'warn' if st['low_n'] }}"><div class="label">Kam qolgan</div><div class="value">{{ st['low_n'] }}</div>
+    <div class="sub">minimal qoldiqdan oz</div></div>
+  <div class="stat {{ 'bad' if st['out_n'] }}"><div class="label">Tugagan</div><div class="value">{{ st['out_n'] }}</div>
+    <div class="sub">qoldig'i 0</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-head"><h2>{{ month_name }} oyining eng ko'p sotilganlari</h2>
+      <a href="{{ url_for('report', month=ym) }}">Hisobot →</a></div>
+    {% if rep.top %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Mahsulot</th><th class="r">Sotildi</th><th class="r">Summa</th></tr></thead>
+      <tbody>
+      {% for r in rep.top[:5] %}
+        <tr class="{{ 'best' if loop.first }}"><td>{{ loop.index }}</td><td>{{ r['name'] }}</td>
+          <td class="r">{{ r['qty']|num }} {{ r['unit'] }}</td><td class="r">{{ r['revenue']|num(0) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="empty">Bu oyda hali sotuv yozilmagan.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Tugayotgan mahsulotlar</h2>
+      <a href="{{ url_for('products', status='low') }}">Hammasi →</a></div>
+    {% if low %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mahsulot</th><th class="r">Qoldiq</th><th>Holat</th></tr></thead>
+      <tbody>
+      {% for r in low %}
+        <tr><td>{{ r['name'] }}</td><td class="r">{{ r['stock']|num }} {{ r['unit'] }}</td><td>{{ badge(r['status']) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}<p class="empty">Hammasi yetarli — tugayotgan mahsulot yo'q.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

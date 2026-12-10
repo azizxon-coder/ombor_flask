@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Kirim{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Kirim — omborga tovar qo'shish</h1></div>
+
+<form method="post" action="{{ url_for('stock_in_add') }}" class="card form-grid" autocomplete="off">
+  {{ csrf_input() }}
+  <label class="span2">Mahsulot <small class="muted">(nomini yozing yoki kodni skaner qiling)</small>
+    <input id="product_label" list="plist" placeholder="Mahsulotni qidiring…" required autofocus>
+    <datalist id="plist">{% for p in picker %}<option value="{{ p.label }}">{% endfor %}</datalist>
+    <input type="hidden" name="product_id" id="product_id">
+    <small id="stock_info" class="muted"></small>
+  </label>
+  <label>Kelgan miqdor <input id="qty" name="qty" type="number" step="any" min="0.001" required></label>
+  <label>Kirim narxi (so'm) <input id="price" name="price" data-field="buy" type="number" step="any" min="0" required></label>
+  <label>Sana <input type="date" name="in_date" value="{{ today }}" max="{{ today }}" required></label>
+  <label class="span2">Izoh <small class="muted">(ixtiyoriy, masalan: ta'minotchi)</small> <input name="note" maxlength="200"></label>
+  <div class="span-all">
+    <label class="check"><input type="checkbox" name="update_price" value="1" checked>
+      <span>Mahsulotning kirim narxini shu narxga yangilash</span></label>
+  </div>
+  <div class="span-all"><button class="btn primary">Kirimni saqlash</button>
+    <span class="muted">Yangi mahsulot bo'lsa, avval <a href="{{ url_for('product_new') }}">uni qo'shing</a>.</span></div>
+</form>
+
+<div class="card">
+  <div class="card-head"><h2>So'nggi kirimlar</h2></div>
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Sana</th><th>Mahsulot</th><th class="r">Miqdor</th><th class="r">Kirim narxi</th><th>Izoh</th><th>Kim kiritdi</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r['in_date']|dmy }}</td>
+        <td>{{ r['name'] }}</td>
+        <td class="r">+{{ r['qty']|num }} {{ r['unit'] }}</td>
+        <td class="r">{{ r['buy_price']|num(2) }}</td>
+        <td>{{ r['note'] or '' }}</td>
+        <td>{{ r['username'] or '—' }}</td>
+        <td class="actions">
+          <form method="post" action="{{ url_for('stock_in_delete', iid=r['id']) }}"
+                onsubmit="return confirm('Kirim o\'chirilsinmi? Qoldiq shu miqdorga kamayadi.')">
+            {{ csrf_input() }}<button class="btn sm danger">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Hali kirim yozilmagan.</p>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script id="products-data" type="application/json">{{ picker|tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

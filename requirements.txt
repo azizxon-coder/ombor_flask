@@ -1,0 +1,4 @@
+Flask>=3.0
+openpyxl>=3.1
+# Faqat eski .xls fayllarni import qilish kerak bo'lsa:
+# xlrd>=2.0

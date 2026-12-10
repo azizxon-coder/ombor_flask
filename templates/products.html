@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Ombor qoldig'i{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Ombor qoldig'i</h1>
+  <div class="inline-form">
+    <a class="btn primary" href="{{ url_for('product_new') }}">+ Yangi mahsulot</a>
+    <a class="btn" href="{{ url_for('products_import') }}">Excel'dan import</a>
+    <a class="btn" href="{{ url_for('products_export') }}">Excel'ga yuklash</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="label">Ko'rsatilgan mahsulotlar</div><div class="value">{{ summ['n']|num(0) }}</div></div>
+  <div class="stat"><div class="label">Qiymati (kirim narxida)</div><div class="value">{{ summ['cost_value']|num(0) }}</div><div class="sub">so'm</div></div>
+  <div class="stat"><div class="label">Qiymati (sotish narxida)</div><div class="value">{{ summ['sell_value']|num(0) }}</div><div class="sub">so'm</div></div>
+</div>
+
+<div class="card">
+  <form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="Nomi yoki kodi bo'yicha qidirish…">
+    <select name="status" onchange="this.form.submit()">
+      <option value="" {{ 'selected' if not status }}>Hammasi</option>
+      <option value="low" {{ 'selected' if status == 'low' }}>Kam qolgan ({{ counts['low_n'] }})</option>
+      <option value="out" {{ 'selected' if status == 'out' }}>Tugagan ({{ counts['out_n'] }})</option>
+    </select>
+    <button class="btn">Qidirish</button>
+    {% if q or status %}<a href="{{ url_for('products') }}">Tozalash</a>{% endif %}
+  </form>
+
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th>Kod</th><th>Nomi</th><th>Birlik</th><th class="r">Kirim narxi</th><th class="r">Sotish narxi</th>
+      <th class="r">Qoldiq</th><th class="r">Qiymati</th><th>Holat</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r['code'] or '' }}</td>
+        <td>{{ r['name'] }}</td>
+        <td>{{ r['unit'] }}</td>
+        <td class="r">{{ r['buy_price']|num(2) }}</td>
+        <td class="r">{{ r['sell_price']|num(2) }}</td>
+        <td class="r"><strong>{{ r['stock']|num }}</strong></td>
+        <td class="r">{{ (r['stock'] * r['buy_price'])|num(0) }}</td>
+        <td>{{ badge(r['status']) }}</td>
+        <td class="actions">
+          <a class="btn sm" href="{{ url_for('product_edit', pid=r['id']) }}">Tahrirlash</a>
+          <form method="post" action="{{ url_for('product_delete', pid=r['id']) }}"
+                onsubmit="return confirm('Mahsulot o\'chirilsinmi? (Sotuv tarixi bo\'lsa, arxivga olinadi.)')">
+            {{ csrf_input() }}<button class="btn sm danger">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  {% if pages > 1 %}
+  <div class="pager">
+    {% if page > 1 %}<a class="btn sm" href="{{ url_for('products', q=q, status=status, page=page-1) }}">← Oldingi</a>{% endif %}
+    <span class="muted">{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a class="btn sm" href="{{ url_for('products', q=q, status=status, page=page+1) }}">Keyingi →</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="empty">Mahsulot topilmadi. <a href="{{ url_for('products_import') }}">Excel'dan import qiling</a>
+    yoki <a href="{{ url_for('product_new') }}">yangi mahsulot qo'shing</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

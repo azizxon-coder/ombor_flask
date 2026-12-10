@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Mahsulotni tahrirlash' if product else 'Yangi mahsulot' }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Mahsulotni tahrirlash' if product else 'Yangi mahsulot' }}</h1></div>
+<div class="card form-narrow">
+  <form method="post">
+    {{ csrf_input() }}
+    <div class="form-2col">
+      <label>Kod <small class="muted">(ixtiyoriy)</small>
+        <input name="code" value="{{ form.get('code') or '' }}" maxlength="60"></label>
+      <label>Birligi
+        <input name="unit" list="units" value="{{ form.get('unit') or 'dona' }}" maxlength="20" required>
+        <datalist id="units"><option>dona</option><option>kg</option><option>litr</option><option>metr</option><option>qop</option><option>quti</option><option>paket</option></datalist>
+      </label>
+    </div>
+    <label>Mahsulot nomi
+      <input name="name" value="{{ form.get('name') or '' }}" maxlength="200" required autofocus></label>
+    <div class="form-2col">
+      <label>Kirim narxi (so'm) <input type="number" step="any" min="0" name="buy_price" value="{{ form.get('buy_price') or 0 }}"></label>
+      <label>Sotish narxi (so'm) <input type="number" step="any" min="0" name="sell_price" value="{{ form.get('sell_price') or 0 }}"></label>
+      <label>{{ 'Qoldiq' if product else 'Boshlang\'ich qoldiq' }}
+        <input type="number" step="any" min="0" name="stock" value="{{ form.get('stock') or 0 }}"></label>
+      <label>Minimal qoldiq <small class="muted">(shundan kam bo'lsa ogohlantiriladi)</small>
+        <input type="number" step="any" min="0" name="min_stock" value="{{ form.get('min_stock') or 0 }}"></label>
+    </div>
+    {% if product %}<p class="muted">Qoldiqni shu yerda qo'lda o'zgartirish inventarizatsiya hisoblanadi. Yangi tovar kelsa, «Kirim» bo'limidan foydalaning.</p>{% endif %}
+    <button class="btn primary">Saqlash</button>
+    <a class="btn" href="{{ url_for('products') }}">Bekor qilish</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block content %}
+<div class="card login-card">
+  <h1>Ombor hisobi</h1>
+  <p class="muted">Davom etish uchun tizimga kiring</p>
+  <form method="post">
+    {{ csrf_input() }}
+    <label>Login
+      <input name="username" autofocus required autocomplete="username">
+    </label>
+    <label>Parol
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn primary block">Kirish</button>
+  </form>
+</div>
+{% endblock %}

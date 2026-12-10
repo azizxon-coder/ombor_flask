@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Excel'dan import{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Mahsulotlarni Excel'dan import qilish</h1>
+  <a class="btn" href="{{ url_for('products_template') }}">Shablonni yuklab olish</a>
+</div>
+
+<div class="card">
+  <p>Fayl <code>.xlsx</code> bo'lsin. Birinchi qatorda ustun nomlari turadi (kamida <b>Nomi</b> kerak). Tanilgan ustunlar:</p>
+  <div class="table-wrap"><table>
+    <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody><tr><td>A-001</td><td>Shakar</td><td>kg</td><td>11000</td><td>13500</td><td>150</td><td>30</td></tr></tbody>
+  </table></div>
+  <p class="muted">Ustunlar tartibi muhim emas, keraksiz ustunlar e'tiborga olinmaydi. Mahsulot <b>kodi</b> bo'yicha
+    (kod bo'lmasa <b>nomi</b> bo'yicha) taqqoslanadi: topilsa yangilanadi, topilmasa yangi qo'shiladi.
+    Faylda bo'sh qoldirilgan ustunlar mavjud mahsulotning qiymatini o'zgartirmaydi.
+    «Ombor qoldig'i» sahifasidan yuklab olingan Excel'ni ham qayta import qilish mumkin.</p>
+</div>
+
+<div class="card form-narrow">
+  <form method="post" enctype="multipart/form-data">
+    {{ csrf_input() }}
+    <label>Excel fayl <input type="file" name="file" accept=".xlsx,.xlsm,.xls" required></label>
+    <p><b>Mavjud mahsulotlarning qoldig'i:</b></p>
+    <label class="radio"><input type="radio" name="stock_mode" value="set" checked>
+      <span>Exceldagi qoldiq bilan almashtirish <small class="muted">(inventarizatsiya; faylni qayta yuklasangiz ham natija o'zgarmaydi)</small></span></label>
+    <label class="radio"><input type="radio" name="stock_mode" value="add">
+      <span>Exceldagi miqdorni mavjud qoldiqqa qo'shish <small class="muted">(yangi tovar kelganda)</small></span></label>
+    <label class="radio"><input type="radio" name="stock_mode" value="keep">
+      <span>Qoldiqqa tegmaslik <small class="muted">(faqat nom, narx, birlik yangilanadi)</small></span></label>
+    <p class="muted">Yangi mahsulotlar har doim fayldagi qoldiq bilan qo'shiladi.</p>
+    <button class="btn primary">Import qilish</button>
+    <a class="btn" href="{{ url_for('products') }}">Ombor</a>
+  </form>
+</div>
+
+{% if result %}
+<div class="stats">
+  <div class="stat"><div class="label">Yangi qo'shildi</div><div class="value">{{ result.new }}</div></div>
+  <div class="stat"><div class="label">Yangilandi</div><div class="value">{{ result.updated }}</div></div>
+  <div class="stat {{ 'bad' if result.skipped }}"><div class="label">O'tkazib yuborildi</div><div class="value">{{ result.skipped }}</div></div>
+</div>
+{% if result.errors %}
+<div class="card">
+  <h2>Xatolar ({{ result.errors|length }})</h2>
+  <div class="errlist">
+    {% for e in result.errors[:100] %}<div>{{ e }}</div>{% endfor %}
+    {% if result.errors|length > 100 %}<div class="muted">… va yana {{ result.errors|length - 100 }} ta</div>{% endif %}
+  </div>
+</div>
+{% endif %}
+<p><a class="btn primary" href="{{ url_for('products') }}">Ombor qoldig'iga o'tish</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Xatolik{% endblock %}
+{% block content %}
+<div class="error-box">
+  <div class="code">{{ code }}</div>
+  <p>{{ message }}</p>
+  <p><a class="btn" href="{{ url_for('dashboard') }}">Bosh sahifaga qaytish</a></p>
+</div>
+{% endblock %}
